@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4f9">
+  <title>Assignment Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div>
+      <h1>Assignment Planner</h1>
+      <div id="today" class="muted"></div>
+    </div>
+    <button id="btn-add-assignment" class="btn primary">+ Assignment</button>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><span id="stat-overdue" class="num red">0</span><span class="muted">overdue</span></div>
+    <div class="stat"><span id="stat-soon" class="num amber">0</span><span class="muted">due this week</span></div>
+    <div class="stat"><span id="stat-open" class="num">0</span><span class="muted">still to do</span></div>
+    <div class="stat"><span id="stat-done" class="num green">0</span><span class="muted">finished</span></div>
+    <div class="progress-wrap">
+      <span class="muted">Overall progress</span>
+      <div class="progress"><div id="progress-fill"></div></div>
+      <strong id="progress-label">0%</strong>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <button id="btn-add-step" class="btn">+ Step</button>
+    <button id="btn-toggle" class="btn">Done / Undo</button>
+    <button id="btn-delete" class="btn danger">Delete</button>
+    <button id="btn-calendar" class="btn">Calendar</button>
+    <span class="spacer"></span>
+    <label class="muted">Course <select id="course-filter"></select></label>
+    <label class="muted">Whose steps <select id="person-filter"></select></label>
+  </section>
+
+  <main class="body">
+    <div id="sheet" class="sheet" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th class="name">Assignment or step</th><th>Course</th><th>Due</th><th>Priority</th>
+            <th>Difficulty</th><th>Mood</th><th>Who / progress</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty hidden"></div>
+    </div>
+
+    <aside class="panel">
+      <h2>What should I do now?</h2>
+      <p class="panel-muted">How's your energy?</p>
+      <div id="energy" class="segments"></div>
+      <div id="suggestion"></div>
+    </aside>
+  </main>
+
+  <footer class="status">
+    <span class="muted">Double-click a row or press Space to check it off. Alt+N adds an assignment.</span>
+    <span id="summary" class="muted"></span>
+  </footer>
+
+  <div id="toast" class="toast"><span class="toast-bar"></span><span id="toast-text"></span></div>
+
+  <!-- Add assignment -->
+  <dialog id="dlg-assignment">
+    <form id="form-assignment" novalidate>
+      <h2>Add assignment</h2>
+      <div class="grid">
+        <label for="a-title">Title</label>
+        <input id="a-title" autocomplete="off">
+
+        <label for="a-course">Course</label>
+        <div><input id="a-course" list="course-list" autocomplete="off"><datalist id="course-list"></datalist></div>
+
+        <label for="a-due">Due date</label>
+        <div class="field-row">
+          <input id="a-due" autocomplete="off">
+          <button type="button" id="btn-pick" class="btn">Pick date</button>
+        </div>
+        <span></span>
+        <div id="picker" class="picker hidden"></div>
+        <span></span>
+        <div class="muted small">Like 2026-12-20, 2026 12 20, or 20261220</div>
+
+        <label for="a-priority">Priority</label><select id="a-priority"></select>
+        <label for="a-difficulty">Difficulty</label><select id="a-difficulty"></select>
+        <label for="a-mood">How you feel</label><select id="a-mood"></select>
+
+        <span></span>
+        <label class="check"><input type="checkbox" id="a-group"> Group project</label>
+
+        <label for="a-steps">Steps</label>
+        <textarea id="a-steps" rows="5"></textarea>
+        <span></span>
+        <div class="muted small">One per line, optional. In a group project, start a line with a name and colon, like Sam: Find sources</div>
+      </div>
+      <p class="error" id="a-error"></p>
+      <div class="buttons">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Add assignment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add step -->
+  <dialog id="dlg-step">
+    <form id="form-step" novalidate>
+      <h2>Add step</h2>
+      <p id="s-heading" class="bold"></p>
+      <div class="grid">
+        <label for="s-text">Step</label>
+        <input id="s-text" autocomplete="off">
+
+        <label for="s-who" id="s-who-label">Who's doing it</label>
+        <div><input id="s-who" list="who-list" autocomplete="off"><datalist id="who-list"></datalist></div>
+
+        <label for="s-difficulty">Difficulty</label><select id="s-difficulty"></select>
+        <label for="s-mood">How you feel</label><select id="s-mood"></select>
+      </div>
+      <p class="error" id="s-error"></p>
+      <div class="buttons">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Add step</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Calendar -->
+  <dialog id="dlg-calendar" class="wide">
+    <div class="cal-header">
+      <button id="cal-prev" class="btn">‹</button>
+      <strong id="cal-title"></strong>
+      <span>
+        <button id="cal-today" class="btn">Today</button>
+        <button id="cal-next" class="btn">›</button>
+        <button id="cal-close" class="btn primary">Close</button>
+      </span>
+    </div>
+    <div id="cal-grid" class="cal-grid"></div>
+  </dialog>
+
+  <script src="planner.js"></script>
+</body>
+</html>
